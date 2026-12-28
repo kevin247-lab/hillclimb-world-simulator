@@ -1,4 +1,4 @@
-# HILLCLIMB WORLD SIMULATOR — mandat de production 1.0
+# HILLCLIMB WORLD SIMULATOR — mandat de production 1.1
 
 ## Vision et exigence
 
@@ -21,6 +21,51 @@ Premier objectif technique : PC RTX 3050 Laptop, 1920 × 1080, 60 images/s stabl
 possible en qualité ajustée. Priorité au photoréalisme en Ultra ; l'Ultra ne dispense pas
 de prévoir un mode plus léger et de mesurer les performances réelles. Ne jamais présenter
 un FPS obtenu en rendu logiciel comme une mesure de cette carte.
+
+
+## Références de qualité explicites — décision du pilote
+
+**Objectif : la précision de pilotage d'un simulateur de moto tel que MX Bikes et la
+qualité visuelle photoréaliste ambitieuse d'un monde ouvert AAA tel que GTA VI.**
+Ce sont des références qualitatives, pas des contenus à reproduire ni une promesse
+d'identité technique. Concevoir une technologie et des actifs originaux, adaptés à la
+montée impossible et au navigateur PC.
+
+### Axe simulation : le comportement avant les artifices
+
+- Le pilote doit sentir le poids, les réactions du train avant et arrière, l'inertie,
+  le contre-braquage et le couple du moteur ; aucun déplacement latéral imposé comme
+  dans un jeu de voiture, aucun verrouillage de l'orientation à la surface.
+- Contrôler le guidon et les mouvements du corps indépendamment ; différencier le couple
+  de direction, l'angle de roulis, le transfert de masse et le contrôle de l'assiette.
+  Prévoir des aides progressives désactivables, adaptées au clavier.
+- Utiliser des pas de physique fixes (cible initiale 120 Hz, à profiler), un modèle de
+  contact de pneu à glissement combiné et une suspension à géométrie mesurable.
+  Le moteur de collision seul ne suffit pas : étalonner le comportement longitudinal
+  et latéral sur les essais reproductibles du prototype #247.
+- Banc d'essai : départ sur plat puis pente, freinage avant/arrière, patinage sur terre,
+  montée d'une marche, compression/détente, cabrage par transfert de charge, chute,
+  récupération et franchissement. Enregistrer télémétrie et commandes. Faire valider
+  la prévisibilité du comportement par Kévin avant de généraliser la mécanique.
+
+### Axe image : qualité cinématographique en temps réel
+
+- Créer une scène originale de course en montagne avec géométrie et textures crédibles,
+  profondeur atmosphérique, ombres de contact, lumière naturelle cohérente, matériaux
+  mesurés ou plausibles, variations du sol, véritable végétation et pilote animé.
+- Prioriser les gros plans visibles en jeu : silhouette de la moto, pneus, chaine,
+  suspensions, équipement, ornières, rochers, herbe et poussière réactive.
+  Une image générée de concept n'est pas une preuve de qualité du rendu temps réel.
+- Comparer des captures réellement issues du jeu à des photos autorisées du hillclimb,
+  sans HUD si nécessaire : plein jour, ombrage, départ, pente raide, gros plan moto.
+  Supprimer les défauts de géométrie primitive, répétition, aliasing et ombres flottantes.
+- Distinguer qualité Ultra et cible fluide : 1080p/60 FPS sur RTX 3050 Laptop en qualité
+  ajustée reste le budget de performance. Ultra maximise la fidélité sans garantie de
+  60 FPS ; ajustement de résolution et LOD sans modifier la simulation.
+- Rechercher la qualité d'un AAA, pas l'échelle de production d'un monde ouvert géant.
+  Première livraison visuelle ambitieuse : un secteur réduit mais réellement détaillé,
+  une moto complète et un pilote articulé, jouables dans le même build.
+  Ne pas annoncer l'équivalence avec les références tant qu'elle n'a pas été démontrée.
 
 ## Priorité absolue : le jeu doit démarrer
 
