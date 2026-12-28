@@ -17,3 +17,16 @@
 
 Priorité suivante : valider le ressenti V0.1, puis remplacer le terrain par des données Arette
 et définir les points de mesure du prototype mécanique avec Kévin.
+
+## V0.2 — retour du premier essai
+
+| Domaine | Changement |
+|---|---|
+| Terrain | Textures CC0 et normales PBR, relief de piste lissé avec ornières statiques |
+| Végétation | Cartes de branchages photographiques, rochers, herbes et ombres en cascades |
+| Moto | Géométrie plus détaillée et direction/position/pneus animés, encore maquette |
+| Physique | Sondes Havok, transfert de charge, suspension simplifiée, force de traction selon glissement, rapports |
+| Caméra | Recentrée, plus proche du pilote |
+| Performance | Trois niveaux de résolution ; mesure réelle RTX 3050 requise |
+
+Prochain jalon : essais de Kévin et télémétrie, puis modèle 3D exact et articulation des roues / corps rigide.

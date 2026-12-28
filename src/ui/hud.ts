@@ -8,11 +8,11 @@ export function updateHud(s:State,fps:number,renderer:string) {
   el("time").textContent=s.elapsed.toFixed(2)+" s";
   el("best").textContent=record.toFixed(1)+" m";
   el("speed").textContent=String(Math.round(Math.abs(s.speed)*3.6));
-  el("gear").textContent=String(s.gear);el("rpm").textContent=String(Math.round(s.rpm));
+  el("gear").textContent=String(s.gear)+(s.manual?" M":" A");el("rpm").textContent=String(Math.round(s.rpm));
   el("slip").textContent=Math.round(s.slip*100)+"%";
   el("tachbar").style.width=(s.rpm/11500*100)+"%";
   el("bar").style.width=(s.bestDistance/TRACK_LENGTH*100)+"%";
-  el("renderer").textContent=renderer+" · QUALITÉ ULTRA (PROTOTYPE)";
+  el("renderer").textContent=renderer+" · V0.2";
   el("fps").textContent=Math.round(fps)+" FPS";
   el("status").textContent={ready:"ACCÉLÈRE POUR LANCER LA MANCHE",running:"",crashed:"MANCHE TERMINÉE · R POUR REPARTIR",finished:"SOMMET ATTEINT ! · R POUR REPARTIR"}[s.phase];
 }
