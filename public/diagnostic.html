@@ -7,7 +7,7 @@
 <p>Copie le rapport puis envoie-le dans la conversation.</p><pre id="report"></pre><button id="copy">Copier le rapport</button><a href="./?safe=2">Jouer : mode basique WebGL 2</a><a href="./?safe=3">Jouer : mode basique WebGL 1</a><a href="./">Mode normal</a>
 <p>Sur Chrome, si les tests WebGL échouent, vérifie que l'accélération graphique est activée dans Paramètres → Système, puis redémarre le navigateur.</p></main>
 <script>
-const lines=['Hillclimb diagnostic V0.2.3','Navigateur : '+navigator.userAgent];
+const lines=['Hillclimb diagnostic V0.2.4','Navigateur : '+navigator.userAgent];
 function result(id,ok,msg){const e=document.getElementById(id);e.textContent=msg;e.className=ok?'ok':'bad';lines.push(msg)}
 try{const c=document.querySelector('#canvas2d').getContext('2d');c.fillStyle='#267b5b';c.fillRect(0,0,300,180);c.fillStyle='#f2ad3e';c.fillRect(38,35,224,110);const p=c.getImageData(150,90,1,1).data;result('r2',p[0]>100,'Canvas 2D : '+(p[0]>100?'OK':'échec'))}catch(e){result('r2',false,'Canvas 2D : '+e)}
 function test(id,name,out){try{

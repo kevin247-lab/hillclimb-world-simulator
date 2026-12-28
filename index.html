@@ -1,11 +1,59 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141915"><title>Hillclimb World Simulator</title></head>
-<body><canvas id="render" aria-label="Piste de montée impossible en 3D"></canvas>
-<header><div class="brand">HILLCLIMB<span>WORLD SIMULATOR</span></div><div class="stage">ENTRAÎNEMENT / V0.2.3</div></header>
-<aside class="timing"><div class="label">DISTANCE</div><div><strong id="distance">0.0</strong><small> M / 205</small></div><div class="progress"><div id="bar"></div></div><div class="pair"><span>TEMPS</span><b id="time">00.00 s</b></div><div class="pair"><span>MEILLEURE</span><b id="best">0.0 m</b></div></aside>
-<div id="status" role="status" class="status">CHARGEMENT DU MOTEUR 3D…</div>
-<aside class="telemetry"><div class="gear"><span>RAPPORT</span><strong id="gear">1</strong></div><div class="speed"><strong id="speed">0</strong><span>KM/H</span></div><div class="tach"><div class="label">MOTEUR <span id="rpm">1500</span> TR/MIN</div><div class="progress"><div id="tachbar"></div></div><div class="pair"><span>PATINAGE</span><b id="slip">0%</b></div></div></aside>
-<div class="commands"><b>COMMANDES</b><span>Z/W · Accélérer</span><span>S · Frein</span><span>Q/D · Direction</span><span>E/X · Position pilote</span><span>Maj · Embrayage</span><span>F/V · Rapports</span><button id="reset">R · Repartir</button><button id="camera">C · Caméra</button><button id="quality">F10 · Ultra</button></div>
-<div class="meta"><span id="renderer">Initialisation</span> <span id="fps"></span> <span id="diag"></span> <a href="?safe=2" style="color:#ffb56a">Mode basique</a> <a href="diagnostic.html" style="color:#ffb56a">Diagnostic</a></div>
-<div id="startup-help" style="position:fixed;top:44%;left:50%;transform:translateX(-50%);background:#151b17e8;color:#fff;padding:14px 20px;font:14px Arial;z-index:6;border:1px solid #ffffff44;text-align:center;">Chargement du jeu… <a href="?safe=2" style="color:#ff9b39;display:block;margin-top:8px">Si écran noir : mode compatible</a></div>
-<div id="error" hidden></div><script type="module" src="/src/main.ts"></script></body></html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11181c">
+  <title>Hillclimb World Simulator · 247</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <canvas id="render" aria-label="Piste de montée impossible en 3D"></canvas>
+  <div class="shade"></div>
+  <header>
+    <div class="brand"><i></i><div>HILLCLIMB<span>WORLD SIMULATOR</span></div></div>
+    <div class="session">ESSAIS LIBRES<span>COL DES PINS · 205 M</span></div>
+    <nav>
+      <button id="camera"><kbd>C</kbd> <span>Caméra</span></button>
+      <button id="reset"><kbd>R</kbd> Repartir</button>
+      <button id="menu"><kbd>Échap</kbd> Menu</button>
+    </nav>
+  </header>
+  <aside class="timing">
+    <div class="label"><i></i> DISTANCE</div>
+    <strong id="distance">0.0</strong><small> M <em>/ 205</em></small>
+    <div class="progress"><div id="bar"></div><i></i><i></i><i></i></div>
+    <div class="pair"><span>CHRONO</span><b id="time">0.00 s</b></div>
+    <div class="pair"><span>RECORD</span><b id="best">—</b></div>
+  </aside>
+  <div class="telemetry">
+    <div class="instruments">
+      <div class="gear"><strong id="gear">1</strong><span id="shift">AUTO</span></div>
+      <strong id="speed">0</strong><span>KM/H</span>
+    </div>
+    <div class="progress rev"><div id="tachbar"></div></div>
+    <div class="pair"><span><b id="rpm">1500</b> TR/MIN</span><span>PATINAGE <b id="slip">0%</b></span></div>
+  </div>
+  <div class="prompt" id="start" hidden><div><kbd>Z</kbd> <kbd>↑</kbd> <span>Accélérer</span></div><small>Q / D &nbsp; Diriger &nbsp; · &nbsp; E / X &nbsp; Se pencher</small></div>
+  <div id="status" role="status"></div>
+  <div class="result" id="result" hidden><small id="summary"></small><strong id="headline"></strong><p id="detail"></p><button id="retry"><kbd>R</kbd> Repartir</button></div>
+  <footer><span id="fps"></span> &nbsp; / &nbsp; V0.2.4</footer>
+  <dialog id="pause" aria-label="Jeu en pause">
+    <div class="title"><strong>PAUSE</strong><button id="resume"><kbd>Échap</kbd> Reprendre</button></div>
+    <p>Franchis la ligne pour lancer le chrono. Passe entre les rubans jusqu’au sommet. Si l’avant se lève, avance le buste ou donne un coup de frein arrière.</p>
+    <div class="keys">
+      <span><kbd>Z / W / ↑</kbd> Plein gaz</span><span><kbd>S / ↓</kbd> Freiner</span>
+      <span><kbd>Q / D</kbd> Direction</span><span><kbd>B</kbd> Frein arrière</span>
+      <span><kbd>E / X</kbd> Buste avant / arrière</span><span><kbd>Maj</kbd> Débrayer</span>
+      <span><kbd>G</kbd> Gaz à 68 %</span><span><kbd>C</kbd> Caméra</span>
+      <span><kbd>F / V</kbd> Monter / descendre un rapport</span><span><kbd>R</kbd> Repartir en auto</span>
+    </div>
+    <p>Manette Xbox · RT et LT pour les gaz et le frein. Stick gauche pour diriger et se pencher. A pour le frein arrière, LB pour débrayer, RB et X pour les rapports.</p>
+    <div class="tools"><button id="quality">F10 · Ultra</button><button id="audio">M · Son activé</button><a href="?safe=2">Mode basique</a><a href="diagnostic.html">Diagnostic</a></div>
+    <div class="meta"><span id="renderer">Initialisation</span> &nbsp; <span id="diag"></span></div>
+  </dialog>
+  <div id="startup-help">CHARGEMENT DE LA MONTÉE… <a href="?safe=2">Écran noir ? Ouvrir le mode basique</a></div>
+  <div id="error" hidden></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
