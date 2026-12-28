@@ -1,4 +1,4 @@
-import { Engine,Scene,FreeCamera,Vector3,DefaultRenderingPipeline,StandardMaterial,PBRMaterial,Color3 } from "@babylonjs/core";
+import { Engine,Scene,FreeCamera,Vector3,DefaultRenderingPipeline,StandardMaterial,PBRMaterial,Color3,ImageProcessingConfiguration } from "@babylonjs/core";
 import { createWorld } from "./rendering/world.ts";
 import { createDust } from "./rendering/dust.ts";
 import { createBike } from "./rendering/bike.ts";
@@ -54,7 +54,9 @@ async function start(){
   const dust=safe?()=>{}:createDust(scene);
   if(!safe){const pipeline=new DefaultRenderingPipeline("ultra",true,scene,[camera]);
   pipeline.fxaaEnabled=true;pipeline.samples=1;pipeline.imageProcessingEnabled=true;
-  pipeline.imageProcessing.contrast=1.10;pipeline.imageProcessing.exposure=1.0;}
+  pipeline.imageProcessing.toneMappingEnabled=true;
+  pipeline.imageProcessing.toneMappingType=ImageProcessingConfiguration.TONEMAPPING_ACES;
+  pipeline.imageProcessing.contrast=1.03;pipeline.imageProcessing.exposure=1.0;}
   const dt=1/120;let accum=0,s=newRun(),mode=0,lastHud=0,quality=safe?2:0,checkedFrame=false,ready=false;
   const reset=()=>{s=newRun();accum=0;camera.position.set(s.x,3,s.z-7);};
   const changeCamera=()=>{mode=(mode+1)%2;};

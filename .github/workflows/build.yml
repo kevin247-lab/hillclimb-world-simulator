@@ -18,6 +18,20 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Install browser test runner
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Test pixels and controls in Chromium
+        run: |
+          npm run preview -- --port 4173 --strictPort &
+          for i in {1..40}; do curl -fsS http://127.0.0.1:4173/ -o /dev/null && break; sleep 1; done
+          node scripts/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hillclimb-browser-screenshots
+          path: browser-test-results/
       - uses: actions/upload-artifact@v4
         with:
           name: hillclimb-browser-build

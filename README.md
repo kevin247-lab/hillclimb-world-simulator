@@ -69,3 +69,12 @@ données. `?safe=2` utilise des matériaux standards et sans ombres, avec WebGL 
 `?safe=3` force WebGL 1 avec la même configuration basique. Voir
 [le mandat complet de production](docs/MASTER_BRIEF.md) pour les critères de réalisme,
 jouabilité, performances et validation avant livraison.
+
+## V0.2.3 — relief, matières et lumière
+
+Terrain d'entraînement original : bruit déterministe multi-échelle, déformation des
+ornières, variations diffuses, bords organiques, maillage Havok aligné sur le visuel.
+Rugosité linéaire de la terre, rugosité procédurale de la forêt, occlusion ambiante
+pré-calculée par horizons locaux, ciel HDR enrichi et traitement ACES. Les modes
+compatibles restent dépourvus de HDR et gardent une occlusion vertex simplifiée.
+Ce n'est pas encore Arette ni une validation AAA ou GPU RTX 3050.

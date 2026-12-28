@@ -9,3 +9,10 @@ Textures sous CC0, téléchargées depuis l'API de Poly Haven et converties pour
 - [Licence Poly Haven](https://polyhaven.com/license) : CC0.
 
 Moto/pilote modélisés en code avec géométrie originale, numéro 247 indicatif ; non conformes à l'identique au prototype réel.
+
+### V0.2.3
+- `sky_daylight.hdr` : dérivé artistique du panorama CC0 local `sky.hdr`,
+  produit par `python scripts/enhance_sky.py` ; ajout d'un soleil et d'une lueur
+  synthétiques, données d'éclairage non calibrées. Le fichier d'origine reste intact.
+- `soil_rough.webp` : carte de rugosité locale existante, utilisée en espace linéaire.
+- Rugosité de la forêt et AO du relief : générées par le code, sans dépendance distante.
