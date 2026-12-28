@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141915"><title>Hillclimb World Simulator</title></head>
+<body><canvas id="render" aria-label="Piste de montée impossible en 3D"></canvas>
+<header><div class="brand">HILLCLIMB<span>WORLD SIMULATOR</span></div><div class="stage">ENTRAÎNEMENT / V0.1</div></header>
+<aside class="timing"><div class="label">DISTANCE</div><div><strong id="distance">0.0</strong><small> M / 205</small></div><div class="progress"><div id="bar"></div></div><div class="pair"><span>TEMPS</span><b id="time">00.00 s</b></div><div class="pair"><span>MEILLEURE</span><b id="best">0.0 m</b></div></aside>
+<div id="status" role="status" class="status">CHARGEMENT DU MOTEUR 3D…</div>
+<aside class="telemetry"><div class="gear"><span>RAPPORT</span><strong id="gear">1</strong></div><div class="speed"><strong id="speed">0</strong><span>KM/H</span></div><div class="tach"><div class="label">MOTEUR <span id="rpm">1500</span> TR/MIN</div><div class="progress"><div id="tachbar"></div></div><div class="pair"><span>PATINAGE</span><b id="slip">0%</b></div></div></aside>
+<div class="commands"><b>COMMANDES</b><span>Z/W · Accélérer</span><span>S · Frein</span><span>Q/D · Direction</span><span>E/X · Position pilote</span><span>Maj · Embrayage</span><button id="reset">R · Repartir</button><button id="camera">C · Caméra</button></div>
+<div class="meta"><span id="renderer">Initialisation</span> <span id="fps"></span></div>
+<div id="error" hidden></div><script type="module" src="/src/main.ts"></script></body></html>
