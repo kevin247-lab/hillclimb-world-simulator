@@ -59,18 +59,21 @@ function foliage(scene:Scene){
  const m=material(scene,"pine needles photographic alpha",new Color3(.86,.95,.82),.9);
  const t=tex(scene,"pine_branch.webp");t.hasAlpha=true;m.albedoTexture=t;m.useAlphaFromAlbedoTexture=true;m.transparencyMode=Material.MATERIAL_ALPHATEST;m.alphaCutOff=.33;m.backFaceCulling=false;m.twoSidedLighting=true;mesh.material=m;mesh.useVertexColors=true;return mesh;
 }
-export function createWorld(scene:Scene,camera?:any):ShadowGenerator {
+export function createWorld(scene:Scene,camera?:any,safe=false):ShadowGenerator {
  scene.clearColor=new Color4(.54,.65,.76,1);scene.fogMode=Scene.FOGMODE_EXP2;scene.fogColor=new Color3(.57,.66,.72);scene.fogDensity=.0027;
  const hemi=new HemisphericLight("ambient sky",new Vector3(.1,1,-.2),scene);hemi.intensity=.82;hemi.groundColor=new Color3(.21,.17,.12);
  const sun=new DirectionalLight("afternoon sunlight",new Vector3(-.6,-1,.38),scene);sun.position=new Vector3(80,140,-35);sun.intensity=2.4;sun.diffuse=new Color3(1,.92,.79);
- const env=new HDRCubeTexture(asset("sky.hdr"),scene,128,false,true,false);scene.environmentTexture=env;scene.environmentIntensity=.51;
- const sky=scene.createDefaultSkybox(env,true,800,.15);if(sky){sky.infiniteDistance=true;sky.isPickable=false}
- const shadows=new CascadedShadowGenerator(2048,sun);shadows.numCascades=3;shadows.shadowMaxZ=100;shadows.lambda=.7;shadows.usePercentageCloserFiltering=true;shadows.bias=.0012;shadows.normalBias=.025;shadows.stabilizeCascades=true;
+ if(!safe){const env=new HDRCubeTexture(asset("sky.hdr"),scene,128,false,true,false);scene.environmentTexture=env;scene.environmentIntensity=.51;
+ const sky=scene.createDefaultSkybox(env,true,800,.15);if(sky){sky.infiniteDistance=true;sky.isPickable=false}}
+ let shadows:ShadowGenerator;
+ if(safe){shadows=new ShadowGenerator(1024,sun);sun.autoCalcShadowZBounds=true;}
+ else{const csm=new CascadedShadowGenerator(2048,sun);csm.numCascades=3;csm.shadowMaxZ=100;csm.lambda=.7;csm.stabilizeCascades=true;shadows=csm;}
+ shadows.usePercentageCloserFiltering=!safe;shadows.bias=.0012;shadows.normalBias=.025;
  makeTerrain(scene);
  const rand=seeded(247),bark=material(scene,"bark photographed",new Color3(.77,.72,.65),.9);bark.albedoTexture=tex(scene,"bark.webp",1,5);
  const trunk=MeshBuilder.CreateCylinder("tapered pine trunk",{diameterTop:.025,diameterBottom:.28,height:8.1,tessellation:9},scene);trunk.material=bark;
  const leaves=foliage(scene),trunks:number[]=[],crowns:number[]=[];
- for(let i=0;i<310;i++){
+ for(let i=0;i<(safe?150:310);i++){
    const side=rand()<.5?-1:1,z=-20+rand()*245,x=center(z)+side*(9.4+rand()*49),y=height(x,z),s=.75+rand()*1.25;
    const rot=Quaternion.RotationAxis(Vector3.Up(),rand()*Math.PI*2);
    trunks.push(...Matrix.Compose(new Vector3(s,s,s),rot,new Vector3(x,y+4.05*s,z)).asArray());
@@ -89,7 +92,7 @@ export function createWorld(scene:Scene,camera?:any):ShadowGenerator {
   gp.push(x-Math.cos(a)*s,0,z-Math.sin(a)*s,x+Math.cos(a)*s,0,z+Math.sin(a)*s,x+Math.sin(a)*.11,h,z+Math.cos(a)*.11);gi.push(b,b+1,b+2);gc.push(.28,.34,.15,1,.28,.34,.15,1,.47,.54,.24,1);}
  gd.positions=gp;gd.indices=gi;gd.colors=gc;const gn:number[]=[];VertexData.ComputeNormals(gp,gi,gn);gd.normals=gn;gd.applyToMesh(grass);grass.useVertexColors=true;
  const gmat=material(scene,"scrub grass",new Color3(.66,.72,.38),.95);gmat.backFaceCulling=false;grass.material=gmat;const gms:number[]=[];
- for(let i=0;i<3500;i++){const z=-20+rand()*235,x=center(z)+(rand()<.5?-1:1)*(5.0+rand()**1.8*26),s=.6+rand()*1.35;gms.push(...Matrix.Compose(new Vector3(s,s,s),Quaternion.RotationAxis(Vector3.Up(),rand()*6.28),new Vector3(x,height(x,z),z)).asArray())}
+ for(let i=0;i<(safe?1200:3500);i++){const z=-20+rand()*235,x=center(z)+(rand()<.5?-1:1)*(5.0+rand()**1.8*26),s=.6+rand()*1.35;gms.push(...Matrix.Compose(new Vector3(s,s,s),Quaternion.RotationAxis(Vector3.Up(),rand()*6.28),new Vector3(x,height(x,z),z)).asArray())}
  grass.thinInstanceSetBuffer("matrix",new Float32Array(gms),16,true);grass.receiveShadows=true;
  const stakeMat=material(scene,"race markers",new Color3(.76,.19,.025),.6);
  for(let z=0;z<=TRACK_LENGTH;z+=10){for(const side of [-1,1]){const x=center(z)+side*7.1,post=MeshBuilder.CreateCylinder("course stake",{height:.92,diameter:.065,tessellation:6},scene);post.position.set(x,height(x,z)+.46,z);post.material=stakeMat;}}

@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#141915"><title>Hillclimb World Simulator</title></head>
 <body><canvas id="render" aria-label="Piste de montée impossible en 3D"></canvas>
-<header><div class="brand">HILLCLIMB<span>WORLD SIMULATOR</span></div><div class="stage">ENTRAÎNEMENT / V0.2</div></header>
+<header><div class="brand">HILLCLIMB<span>WORLD SIMULATOR</span></div><div class="stage">ENTRAÎNEMENT / V0.2.1</div></header>
 <aside class="timing"><div class="label">DISTANCE</div><div><strong id="distance">0.0</strong><small> M / 205</small></div><div class="progress"><div id="bar"></div></div><div class="pair"><span>TEMPS</span><b id="time">00.00 s</b></div><div class="pair"><span>MEILLEURE</span><b id="best">0.0 m</b></div></aside>
 <div id="status" role="status" class="status">CHARGEMENT DU MOTEUR 3D…</div>
 <aside class="telemetry"><div class="gear"><span>RAPPORT</span><strong id="gear">1</strong></div><div class="speed"><strong id="speed">0</strong><span>KM/H</span></div><div class="tach"><div class="label">MOTEUR <span id="rpm">1500</span> TR/MIN</div><div class="progress"><div id="tachbar"></div></div><div class="pair"><span>PATINAGE</span><b id="slip">0%</b></div></div></aside>
 <div class="commands"><b>COMMANDES</b><span>Z/W · Accélérer</span><span>S · Frein</span><span>Q/D · Direction</span><span>E/X · Position pilote</span><span>Maj · Embrayage</span><span>F/V · Rapports</span><button id="reset">R · Repartir</button><button id="camera">C · Caméra</button><button id="quality">F10 · Ultra</button></div>
 <div class="meta"><span id="renderer">Initialisation</span> <span id="fps"></span></div>
+<div id="startup-help" style="position:fixed;top:44%;left:50%;transform:translateX(-50%);background:#151b17e8;color:#fff;padding:14px 20px;font:14px Arial;z-index:6;border:1px solid #ffffff44;text-align:center;">Chargement du jeu… <a href="?safe=1" style="color:#ff9b39;display:block;margin-top:8px">Si écran noir : mode compatible</a></div>
 <div id="error" hidden></div><script type="module" src="/src/main.ts"></script></body></html>

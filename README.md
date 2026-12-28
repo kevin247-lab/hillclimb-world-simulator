@@ -53,3 +53,12 @@ Voir AGENTS.md et docs/third-party/awesome-gamedev. Les compétences sélectionn
 sont copiées dans .agents/skills avec la licence Apache-2.0 et un instantané identifié.
 Une partie du catalogue peut être complétée avec `npm run skills:install` dans Codespaces,
 si nécessaire ; pas requis pour jouer et compiler.
+
+## V0.2.1 — compatibilité au démarrage
+
+Le mode normal démarre en WebGL (WebGL 2 si disponible) et non en WebGPU.
+Si le rendu ne démarre pas, ouvrir le même URL avec `?safe=1` : ombres simplifiées,
+résolution réduite, moins de végétation, pas de HDR ou post-traitement. Les matériaux,
+le parcours et les commandes restent disponibles. Les contacts analytiques remplacent
+Havok en cas d'échec de son initialisation. Les messages indiquent les phases de chargement
+et proposent le mode compatible en cas d'erreur.
