@@ -1,7 +1,7 @@
 # Hillclimb World Simulator
 
 Simulation originale de montée impossible moto en 3D dans le navigateur, pour PC.
-**V0.2 — prototype d'entraînement : nouveaux graphismes et pilotage**, pas encore une reproduction d'Arette ni une simulation validée.
+**V0.2.4 · Col des Pins** est une piste fictive de 205 m. [Jouer sur PC](https://kevin247-lab.github.io/hillclimb-world-simulator/?v=024).
 
 ## Démarrer
 
@@ -19,12 +19,22 @@ le projet utilise Vite et des modules TypeScript.
 
 ## Jouer
 
-- Z/W ou flèche haute : accélérateur ; S / flèche basse / Espace : frein.
-- Q/A et D / flèches : direction ; E : pilote vers l'avant ; X : vers l'arrière.
-- Maj : embrayage ; F/V : rapport supérieur/inférieur (passage en manuel) ; R : recommencer ; C : changer de caméra ; F10 : qualité de rendu.
-- Manette standard : gâchettes droite/gauche, stick gauche (direction/position), LB (embrayage).
-- Le chronomètre part au premier accélérateur. Le but est d'atteindre 205 m. La distance maximale
-  est conservée localement. R réinitialise la manche, pas le record.
+Prends 10 m d’élan pour franchir la ligne. Le chrono démarre à la cellule, sous l’arche. Cherche le premier virage à droite, puis regarde entre les deux rubans. Les intermédiaires sont à 50, 100 et 150 m. Un retournement, un recul excessif ou une sortie mettent fin à la tentative.
+
+| Action | Clavier PC | Manette standard |
+| --- | --- | --- |
+| Plein gaz | Z, W ou ↑ | RT progressif |
+| Gaz à 68 % | G seul | Doser RT |
+| Freiner | S, ↓ ou Espace | LT |
+| Frein arrière | B | A |
+| Direction | Q / D, A / D ou ← / → | Stick gauche horizontal |
+| Porter le buste en avant ou en arrière | E / X | Stick gauche vertical |
+| Débrayer | Maj | LB |
+| Monter ou descendre un rapport | F / V | RB / X |
+
+La boîte est automatique au départ. Changer de rapport à la main active le mode manuel. R relance une manche en automatique. C alterne entre la vue de poursuite et la vue pilote. Échap ouvre les commandes et suspend la manche. M coupe ou réactive le moteur sonore et F10 change de résolution.
+
+Le navigateur conserve la meilleure distance et les intermédiaires du meilleur chrono terminé sous la clé `hws-pins-v1`. L’ancien record du tracé droit reste intact dans `hws-best`. Les empreintes de godets sont visuelles et limitées à la session.
 
 ## Publication GitHub Pages
 
@@ -43,7 +53,7 @@ github-pages par GitHub lorsque le déploiement est terminé.
 - `tests` : tests de logique.
 - `docs` : feuille de route et provenance des compétences.
 
-WebGPU est tenté au démarrage ; WebGL sert de repli. La piste actuelle est procédurale,
+WebGL 2 est le rendu par défaut. La piste actuelle est procédurale,
 et la moto est une maquette, pas le modèle exact du prototype #247. Suspensions simplifiées par charge, contacts Havok ; pas de corps rigide complet ni de terrain déformable. Textures photographiques CC0, voir docs/ASSETS_V0.2.md. Objectif long terme : rendu photoréaliste, 60 FPS 1080p sur RTX
 3050 Laptop (performance non mesurée sur cette machine).
 
@@ -78,3 +88,12 @@ Rugosité linéaire de la terre, rugosité procédurale de la forêt, occlusion 
 pré-calculée par horizons locaux, ciel HDR enrichi et traitement ACES. Les modes
 compatibles restent dépourvus de HDR et gardent une occlusion vertex simplifiée.
 Ce n'est pas encore Arette ni une validation AAA ou GPU RTX 3050.
+
+
+## V0.2.4 — Col des Pins
+
+- La caméra se recentre à l’accélération et suit la pente. La vue pilote dégage l’axe du casque.
+- Les matériaux du sol se mélangent sur les bas-côtés. Les sapins, fougères et touffes sont instanciés. Les éléments bas du sous-bois sont regroupés par secteurs.
+- Le pilote porte le numéro 247. Les coudes suivent la posture, les bottes restent aux repose-pieds. La roue arrière comporte 16 godets.
+- Le transfert de charge agit sur la motricité et la direction. Le frein arrière aide à reposer la roue avant. Les impulsions d’échappement synthétiques varient avec le régime et la charge.
+- [Détails des essais et limites](docs/VALIDATION_V0.2.md) et [origine des ressources](docs/ASSETS_V0.2.md).
