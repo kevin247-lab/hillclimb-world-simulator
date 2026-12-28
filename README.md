@@ -1,7 +1,7 @@
 # Hillclimb World Simulator
 
 Simulation originale de montée impossible moto en 3D dans le navigateur, pour PC.
-**V0.1 — prototype d'entraînement**, pas encore une reproduction d'Arette ni une simulation validée.
+**V0.2 — prototype d'entraînement : nouveaux graphismes et pilotage**, pas encore une reproduction d'Arette ni une simulation validée.
 
 ## Démarrer
 
@@ -21,7 +21,7 @@ le projet utilise Vite et des modules TypeScript.
 
 - Z/W ou flèche haute : accélérateur ; S / flèche basse / Espace : frein.
 - Q/A et D / flèches : direction ; E : pilote vers l'avant ; X : vers l'arrière.
-- Maj : embrayage ; R : recommencer ; C : changer de caméra.
+- Maj : embrayage ; F/V : rapport supérieur/inférieur (passage en manuel) ; R : recommencer ; C : changer de caméra ; F10 : qualité de rendu.
 - Manette standard : gâchettes droite/gauche, stick gauche (direction/position), LB (embrayage).
 - Le chronomètre part au premier accélérateur. Le but est d'atteindre 205 m. La distance maximale
   est conservée localement. R réinitialise la manche, pas le record.
@@ -36,7 +36,7 @@ github-pages par GitHub lorsque le déploiement est terminé.
 ## Architecture
 
 - `src/tracks` : relief et paramètres terrain (mètres).
-- `src/physics` : modèle longitudinal/simplifié, pas fixe 120 Hz, indépendant de Babylon.
+- `src/physics` : modèle longitudinal/simplifié, pas fixe 120 Hz, contacts front/arrière via raycasts Havok en jeu.
 - `src/rendering` : scène PBR, relief, végétation instanciée, maquette de moto/pilote.
 - `src/core` : clavier et manette.
 - `src/ui` : chronométrage, distance, HUD.
@@ -44,9 +44,7 @@ github-pages par GitHub lorsque le déploiement est terminé.
 - `docs` : feuille de route et provenance des compétences.
 
 WebGPU est tenté au démarrage ; WebGL sert de repli. La piste actuelle est procédurale,
-et la moto est une maquette, pas le modèle exact du prototype #247. Pas encore de
-suspensions simulées, de collisions 3D Havok ni de terrain déformable. Aucun asset
-propriétaire réutilisé. Objectif long terme : rendu photoréaliste, 60 FPS 1080p sur RTX
+et la moto est une maquette, pas le modèle exact du prototype #247. Suspensions simplifiées par charge, contacts Havok ; pas de corps rigide complet ni de terrain déformable. Textures photographiques CC0, voir docs/ASSETS_V0.2.md. Objectif long terme : rendu photoréaliste, 60 FPS 1080p sur RTX
 3050 Laptop (performance non mesurée sur cette machine).
 
 ## Awesome GameDev Agent Skills

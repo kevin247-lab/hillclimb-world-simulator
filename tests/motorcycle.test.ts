@@ -7,7 +7,7 @@ const dt=1/120;
 test("idle stays at the start; throttle begins the timed run",()=>{
   const s=newRun();for(let i=0;i<120;i++)step(s,idle,dt);
   assert.equal(s.phase,"ready");assert.equal(s.z,START_Z);
-  step(s,{...idle,throttle:1},dt);assert.equal(s.phase,"running");assert.ok(s.speed>0);
+  step(s,{...idle,throttle:1},dt);assert.equal(s.phase,"running");for(let i=0;i<36;i++)step(s,{...idle,throttle:1},dt);assert.ok(s.speed>0);
 });
 test("clutch disconnects the engine",()=>{
   const s=newRun();for(let i=0;i<120;i++)step(s,{...idle,throttle:1,clutch:1},dt);
@@ -35,4 +35,13 @@ test("leaving the course ends a run, and a new run resets progress",()=>{
 });
 test("terrain rises continuously along course",()=>{
   assert.ok(height(center(TRACK_LENGTH),TRACK_LENGTH)>height(center(0),0)+90);
+});
+test("two wheel contact queries; spring load responds to rider motion",()=>{
+ let count=0;const s=newRun();for(let i=0;i<180;i++)step(s,{...idle,throttle:.6,lean:1},dt,(x,z)=>{count++;return height(x,z)});
+ assert.equal(count,360);assert.ok(s.frontCompression>0&&s.rearCompression>0);
+ assert.ok(s.frontLoad>=0&&s.rearLoad>=0);assert.ok(s.weight>.8);
+});
+test("manual shifts trigger once on held input",()=>{
+ const s=newRun();for(let i=0;i<30;i++)step(s,{...idle,throttle:.2,shiftUp:true},dt);
+ assert.equal(s.gear,2);assert.equal(s.manual,true);
 });
