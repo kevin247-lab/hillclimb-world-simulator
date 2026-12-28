@@ -1,0 +1,29 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnostic graphique · Hillclimb</title>
+<style>body{margin:0;background:#121715;color:#ecebe2;font:16px system-ui;padding:28px}main{max-width:850px;margin:auto}h1{font-size:28px}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}article{border:1px solid #536257;background:#202820;padding:12px;border-radius:8px}canvas{width:100%;height:auto;display:block;background:#000}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e0b;padding:15px}a,button{display:inline-block;color:#fff;background:#35453a;padding:10px 14px;border:1px solid #73877a;border-radius:5px;margin:6px 6px 6px 0;cursor:pointer;text-decoration:none}.ok{color:#8fdb9b}.bad{color:#ffae7a}</style></head>
+<body><main><h1>Diagnostic graphique</h1><p>Les trois cadres doivent afficher des couleurs. Si un cadre reste noir, note son titre. Aucune donnée n'est envoyée.</p><section>
+<article><b>Canvas 2D</b><canvas id="canvas2d" width="300" height="180"></canvas><p id="r2">Test en cours…</p></article>
+<article><b>WebGL 2</b><canvas id="gl2" width="300" height="180"></canvas><p id="rgl2">Test en cours…</p></article>
+<article><b>WebGL 1</b><canvas id="gl1" width="300" height="180"></canvas><p id="rgl1">Test en cours…</p></article></section>
+<p>Copie le rapport puis envoie-le dans la conversation.</p><pre id="report"></pre><button id="copy">Copier le rapport</button><a href="./?safe=2">Jouer : mode basique WebGL 2</a><a href="./?safe=3">Jouer : mode basique WebGL 1</a><a href="./">Mode normal</a>
+<p>Sur Chrome, si les tests WebGL échouent, vérifie que l'accélération graphique est activée dans Paramètres → Système, puis redémarre le navigateur.</p></main>
+<script>
+const lines=['Hillclimb diagnostic V0.2.2','Navigateur : '+navigator.userAgent];
+function result(id,ok,msg){const e=document.getElementById(id);e.textContent=msg;e.className=ok?'ok':'bad';lines.push(msg)}
+try{const c=document.querySelector('#canvas2d').getContext('2d');c.fillStyle='#267b5b';c.fillRect(0,0,300,180);c.fillStyle='#f2ad3e';c.fillRect(38,35,224,110);const p=c.getImageData(150,90,1,1).data;result('r2',p[0]>100,'Canvas 2D : '+(p[0]>100?'OK':'échec'))}catch(e){result('r2',false,'Canvas 2D : '+e)}
+function test(id,name,out){try{
+ const cn=document.getElementById(id),gl=cn.getContext(name,{alpha:false,preserveDrawingBuffer:true});if(!gl)throw Error('Contexte non disponible');
+ const v2=name==='webgl2';
+ function shader(kind,src){const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ const vs=shader(gl.VERTEX_SHADER,v2?'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}':'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}');
+ const fs=shader(gl.FRAGMENT_SHADER,v2?'#version 300 es\nprecision mediump float;out vec4 color;void main(){color=vec4(1.,.55,.12,1.);}':'precision mediump float;void main(){gl_FragColor=vec4(1.,.55,.12,1.);}');
+ const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-.8,-.7,.8,-.7,0,.8]),gl.STATIC_DRAW);
+ const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+ gl.viewport(0,0,300,180);gl.clearColor(.12,.48,.30,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+ const p=new Uint8Array(4);gl.readPixels(150,90,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);
+ const ext=gl.getExtension('WEBGL_debug_renderer_info');const renderer=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+ result(out,p[0]>150,name+': '+(p[0]>150?'OK':'pixel noir/inattendu')+' · '+renderer+' · RGB '+p.slice(0,3).join('/'));
+ }catch(e){result(out,false,name+': '+e)}}
+test('gl2','webgl2','rgl2');test('gl1','webgl','rgl1');document.getElementById('report').textContent=lines.join('\n');
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));document.getElementById('copy').textContent='Copié'}catch{document.getElementById('report').scrollIntoView()}};
+</script></body></html>
