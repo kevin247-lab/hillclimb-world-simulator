@@ -1,4 +1,4 @@
-import { Engine,Scene,FreeCamera,Vector3,DefaultRenderingPipeline } from "@babylonjs/core";
+import { Engine,Scene,FreeCamera,Vector3,DefaultRenderingPipeline,StandardMaterial,PBRMaterial,Color3 } from "@babylonjs/core";
 import { createWorld } from "./rendering/world.ts";
 import { createDust } from "./rendering/dust.ts";
 import { createBike } from "./rendering/bike.ts";
@@ -9,18 +9,33 @@ import { Controls } from "./core/input.ts";
 import { updateHud } from "./ui/hud.ts";
 import "./ui/style.css";
 
-const safe=new URLSearchParams(location.search).get("safe")==="1";
+const modeParam=new URLSearchParams(location.search).get("safe");
+const safe=modeParam==="1"||modeParam==="2"||modeParam==="3";
+const basic=modeParam==="2"||modeParam==="3";
+const forceGL1=modeParam==="3";
+function useBasicMaterials(scene:Scene){
+ const replacements=new Map<PBRMaterial,StandardMaterial>();
+ for(const mesh of scene.meshes){
+   const old=mesh.material;if(!(old instanceof PBRMaterial))continue;
+   let m=replacements.get(old);
+   if(!m){m=new StandardMaterial(old.name+" (compatibilité)",scene);m.diffuseColor=old.albedoColor.clone();
+     m.specularColor=new Color3(.06,.06,.06);m.diffuseTexture=old.albedoTexture;
+     m.backFaceCulling=old.backFaceCulling;m.useAlphaFromDiffuseTexture=old.useAlphaFromAlbedoTexture;replacements.set(old,m);}
+   mesh.material=m;mesh.receiveShadows=false;
+ }
+ scene.shadowsEnabled=false;
+}
 const status=(message:string)=>{document.querySelector("#status")!.textContent=message;};
 const errorBox=(message:string)=>{
  const el=document.querySelector<HTMLElement>("#error")!;el.hidden=false;el.replaceChildren();
  const p=document.createElement("p");p.textContent=message;el.append(p);
- const a=document.createElement("a");a.href=safe?location.pathname:location.pathname+"?safe=1";a.textContent=safe?"Réessayer en mode normal":"Relancer en mode compatible";a.style.color="#ff9b39";el.append(a);
+ const a=document.createElement("a");a.href=basic?"diagnostic.html":location.pathname+"?safe=2";a.textContent=basic?"Ouvrir le diagnostic graphique":"Relancer en mode basique";a.style.color="#ff9b39";el.append(a);
 };
 async function start(){
   const canvas=document.querySelector<HTMLCanvasElement>("#render")!;
   status("INITIALISATION WEBGL 2…");
-  const engine=new Engine(canvas,!safe,{stencil:true,preserveDrawingBuffer:false},true);
-  if(safe)engine.setHardwareScalingLevel(1.6);
+  const engine=new Engine(canvas,!safe,{stencil:!basic,preserveDrawingBuffer:basic,disableWebGL2Support:forceGL1,premultipliedAlpha:false,alpha:false},true);
+  if(safe)engine.setHardwareScalingLevel(basic?1.8:1.6);
   const renderer=engine.webGLVersion===2?"WebGL 2":"WebGL 1";
   engine.onContextLostObservable.add(()=>errorBox("Le contexte graphique a été perdu. Recharge le jeu en mode compatible."));
   const scene=new Scene(engine);const controls=new Controls();
@@ -28,6 +43,7 @@ async function start(){
   camera.minZ=.08;camera.maxZ=650;camera.fov=.90;scene.activeCamera=camera;
   status("CHARGEMENT DU TERRAIN ET DE LA MOTO…");
   const shadows=createWorld(scene,camera,safe);const bike=createBike(scene,shadows);
+  if(basic)useBasicMaterials(scene);
   status("CHARGEMENT DE LA PHYSIQUE…");
   // Havok failure must not block rendering; the analytic ground probe is the tested fallback.
   let probe=height,physicsLabel="contacts terrain";
@@ -39,7 +55,7 @@ async function start(){
   if(!safe){const pipeline=new DefaultRenderingPipeline("ultra",true,scene,[camera]);
   pipeline.fxaaEnabled=true;pipeline.samples=1;pipeline.imageProcessingEnabled=true;
   pipeline.imageProcessing.contrast=1.10;pipeline.imageProcessing.exposure=1.0;}
-  const dt=1/120;let accum=0,s=newRun(),mode=0,lastHud=0,quality=safe?2:0;
+  const dt=1/120;let accum=0,s=newRun(),mode=0,lastHud=0,quality=safe?2:0,checkedFrame=false,ready=false;
   const reset=()=>{s=newRun();accum=0;camera.position.set(s.x,3,s.z-7);};
   const changeCamera=()=>{mode=(mode+1)%2;};
   const changeQuality=()=>{quality=(quality+1)%3;engine.setHardwareScalingLevel([1,1.25,1.6][quality]);shadows.getShadowMap()!.refreshRate=quality===2?2:1;
@@ -59,10 +75,22 @@ async function start(){
     const look=p.add(forward.scale(mode===0?4.7:15)).add(new Vector3(0,mode===0?.48:4,0));
     camera.position=Vector3.Lerp(camera.position,desired,1-Math.exp(-elapsed*5.5));camera.setTarget(look);
     try{scene.render();}catch(e){engine.stopRenderLoop();errorBox("Erreur de rendu : "+String(e));return;}lastHud+=elapsed;
-    if(lastHud>.1&&scene.isReady()){updateHud(s,engine.getFps(),renderer+" / "+physicsLabel+(safe?" · COMPATIBLE":""));lastHud=0;}
+    if(ready&&!checkedFrame){
+      checkedFrame=true;
+      const w=engine.getRenderWidth(),h=engine.getRenderHeight();
+      // Sample only a few pixels after rendering, to distinguish a black framebuffer from UI-only success.
+      const reads=[.15,.35,.55,.72,.88].map(v=>engine.readPixels(Math.floor(w*.5),Math.floor(h*v),1,1,true,true));
+      Promise.all(reads).then(samples=>{
+       const pixels=samples.map(b=>Array.from(new Uint8Array(b.buffer,b.byteOffset,b.byteLength)).slice(0,3));
+       const black=pixels.every(rgb=>rgb.every(c=>c<6));
+       document.querySelector("#diag")!.textContent=black?"IMAGE NOIRE DÉTECTÉE":"IMAGE 3D RENDUE";
+       if(black)document.querySelector("#diag")!.classList.add("warn");
+      }).catch(()=>{document.querySelector("#diag")!.textContent="TEST IMAGE INDISPONIBLE";});
+    }
+    if(lastHud>.1&&scene.isReady()){updateHud(s,engine.getFps(),renderer+" / "+physicsLabel+(basic?" · BASIQUE":safe?" · COMPATIBLE":""));lastHud=0;}
   });
   document.querySelector("#quality")!.textContent="F10 · "+["Ultra","Élevé","Fluide"][quality];
   status("PRÉPARATION DU RENDU…");
-  scene.executeWhenReady(()=>{updateHud(s,0,renderer+" / "+physicsLabel+(safe?" · COMPATIBLE":""));document.querySelector("#startup-help")?.remove();});
+  scene.executeWhenReady(()=>{ready=true;updateHud(s,0,renderer+" / "+physicsLabel+(basic?" · BASIQUE":safe?" · COMPATIBLE":""));document.querySelector("#startup-help")?.remove();});
 }
 start().catch(e=>{console.error(e);errorBox("Le moteur 3D n'a pas démarré : "+String(e));});

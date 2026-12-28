@@ -28,3 +28,11 @@ Do not claim real Arette without actual georeferenced data and review. For every
 report what is implemented, what was tested, and pending work. Avoid breaking existing
 controls, saves, user work. Keep browser errors and performance measurements visible.
 Use normal keyboard/controller input during playtests. Prefer PRs and reversible commits.
+
+## Mandatory production brief and acceptance gates
+Read [docs/MASTER_BRIEF.md](docs/MASTER_BRIEF.md) before planning or implementing a milestone.
+The brief supersedes the older draft roadmap where scope conflicts. Prioritize a verified
+non-black rendered frame before extra features. Use WebGL 2 as stable default with testable
+fallbacks. For every version run the build, deterministic tests, browser interaction and
+check actual pixels/screenshots, not only the HUD. Do not label prototypes AAA or physically
+validated. Target the user's feedback and the exact motorcycle/track data where available.

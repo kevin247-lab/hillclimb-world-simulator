@@ -62,3 +62,10 @@ résolution réduite, moins de végétation, pas de HDR ou post-traitement. Les 
 le parcours et les commandes restent disponibles. Les contacts analytiques remplacent
 Havok en cas d'échec de son initialisation. Les messages indiquent les phases de chargement
 et proposent le mode compatible en cas d'erreur.
+
+## V0.2.2 — diagnostic graphique et mandat qualité
+`diagnostic.html` teste indépendamment Canvas 2D et les shaders WebGL 1/2, sans envoyer de
+données. `?safe=2` utilise des matériaux standards et sans ombres, avec WebGL 2 ;
+`?safe=3` force WebGL 1 avec la même configuration basique. Voir
+[le mandat complet de production](docs/MASTER_BRIEF.md) pour les critères de réalisme,
+jouabilité, performances et validation avant livraison.
