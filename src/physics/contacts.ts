@@ -6,8 +6,8 @@ export async function makeContacts(scene:Scene):Promise<GroundProbe> {
  const havok=await HavokPhysics();
  const plugin=new HavokPlugin(true,havok);
  scene.enablePhysics(new Vector3(0,-9.81,0),plugin);
- // Dedicated lower-resolution collision mesh; visual height data uses the same source.
- const collider=MeshBuilder.CreateGround("Havok collision terrain",{width:WORLD.width,height:WORLD.depth,subdivisionsX:124,subdivisionsY:260},scene);
+ // Matching collision grid; visible geometry and collision triangles share the height field.
+ const collider=MeshBuilder.CreateGround("Havok collision terrain",{width:WORLD.width,height:WORLD.depth,subdivisionsX:WORLD.subdivisionsX,subdivisionsY:WORLD.subdivisionsY},scene);
  collider.position.z=WORLD.centerZ;
  const pos=collider.getVerticesData(VertexBuffer.PositionKind)!;
  for(let i=0;i<pos.length;i+=3)pos[i+1]=height(pos[i],pos[i+2]+WORLD.centerZ);
