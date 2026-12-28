@@ -12,7 +12,7 @@ export function updateHud(s:State,fps:number,renderer:string) {
   el("slip").textContent=Math.round(s.slip*100)+"%";
   el("tachbar").style.width=(s.rpm/11500*100)+"%";
   el("bar").style.width=(s.bestDistance/TRACK_LENGTH*100)+"%";
-  el("renderer").textContent=renderer+" · V0.2";
+  el("renderer").textContent=renderer+" · V0.2.1";
   el("fps").textContent=Math.round(fps)+" FPS";
   el("status").textContent={ready:"ACCÉLÈRE POUR LANCER LA MANCHE",running:"",crashed:"MANCHE TERMINÉE · R POUR REPARTIR",finished:"SOMMET ATTEINT ! · R POUR REPARTIR"}[s.phase];
 }
